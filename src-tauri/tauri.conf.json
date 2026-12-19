@@ -43,7 +43,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "PASTE_YOUR_PUBLIC_KEY_HERE",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU5NTg2RUI2NUVGNDZENzMKUldSemJmUmV0bTVZV2RSR1VnTisrejdUSVFLMWZhU0FzMEFEUWU1ck9jTnl0QkxqblVlazByZkkK",
       "endpoints": [
         "https://github.com/Sanjay-0110/DesktopWidgetz/releases/latest/download/latest.json"
       ],
