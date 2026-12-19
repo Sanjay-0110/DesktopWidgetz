@@ -1,0 +1,48 @@
+# Builds the Widgetzz installer on GitHub's computers and publishes it as a Release,
+# together with latest.json, the file the app reads to find out about new versions.
+#
+# It runs when you push a version tag like v0.2.0 (`npm version minor` + `git push --follow-tags`).
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch: # also lets you start it by hand from the Actions tab
+
+permissions:
+  contents: write # needed to create the Release
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install JavaScript packages
+        run: npm install
+
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Signs the update so the app knows it really came from you. Set these in
+          # GitHub → Settings → Secrets and variables → Actions.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__ # __VERSION__ is replaced with the version in package.json
+          releaseName: "Widgetzz v__VERSION__"
+          releaseBody: "To install, download the file ending in -setup.exe below. Already installed? Widgetzz will offer the update by itself."
+          releaseDraft: false # publish straight away, so the app can see it
+          prerelease: false
