@@ -12,6 +12,9 @@
     "core:window:allow-set-always-on-bottom",
     "core:window:allow-set-always-on-top",
     "autostart:default",
-    "dialog:default"
+    "dialog:default",
+    "updater:default",
+    "process:allow-restart",
+    "notification:default"
   ]
 }

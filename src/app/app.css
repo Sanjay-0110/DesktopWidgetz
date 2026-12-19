@@ -239,3 +239,20 @@ button.secondary {
   opacity: 0.35;
   cursor: default;
 }
+
+/* "A new version is ready" bar at the top of the main window */
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #3a1416;
+  border: 1px solid #ff1a1a;
+}
+
+.setting-block {
+  margin-top: 28px;
+}

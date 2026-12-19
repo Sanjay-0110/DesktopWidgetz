@@ -12,6 +12,7 @@ import {
 } from "../shared/widgetStore";
 import { withDefaults, widgetSize } from "../widgets/types";
 import AppsField from "./AppsField";
+import { UpdateBanner, UpdateSettings, useUpdates } from "./updates";
 import { closeWidget, openWidgetWindow } from "../shared/widgetWindows";
 
 type Page = "dashboard" | "settings";
@@ -19,6 +20,7 @@ type Page = "dashboard" | "settings";
 export default function App() {
   const [page, setPage] = useState<Page>("dashboard");
   const [placed, setPlaced] = useState<PlacedWidget[]>(loadPlaced);
+  const updates = useUpdates(); // checks GitHub for a newer Widgetzz
 
   // When Widgetzz starts, put back every widget that was on the desktop last time.
   useEffect(() => {
@@ -61,10 +63,11 @@ export default function App() {
       </nav>
 
       <main className="content">
+        <UpdateBanner {...updates} />
         {page === "dashboard" ? (
           <Dashboard placed={placed} onAdd={addWidget} onRemove={removeWidget} />
         ) : (
-          <Settings />
+          <Settings updates={updates} />
         )}
       </main>
     </div>
@@ -200,7 +203,7 @@ function PlacedItem(props: { widget: PlacedWidget; onRemove: () => void }) {
   );
 }
 
-function Settings() {
+function Settings(props: { updates: ReturnType<typeof useUpdates> }) {
   const [startWithWindows, setStartWithWindows] = useState(false);
 
   useEffect(() => {
@@ -224,6 +227,7 @@ function Settings() {
         Closing this window keeps your widgets running. Use the Widgetzz icon next to the Windows
         clock to open it again or to quit.
       </p>
+      <UpdateSettings {...props.updates} />
     </>
   );
 }

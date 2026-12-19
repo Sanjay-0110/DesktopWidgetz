@@ -4,6 +4,7 @@
 //   3. Lets Widgetzz start with Windows (the autostart plugin).
 //   4. Lists the pictures in a folder for the Photos widget (`list_photos`).
 //   5. Opens apps and gets their icons for the App shortcut widget (in apps.rs).
+//   6. Checks GitHub for new versions and installs them (the updater plugin).
 // Everything you see (the dashboard and the widgets) lives in the `src` folder, written in TypeScript.
 
 mod apps; // the code in apps.rs
@@ -77,6 +78,12 @@ pub fn run() {
             Some(vec!["--hidden"]),
         ))
         .plugin(tauri_plugin_dialog::init())
+        // Updates: looks for a newer version on GitHub Releases, downloads and installs it.
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        // Lets the app restart itself after an update.
+        .plugin(tauri_plugin_process::init())
+        // Windows pop-up notifications ("A new version of Widgetzz is ready").
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![list_photos, apps::open_app, apps::app_icon])
         .setup(|app| {
             // Tray icon menu: "Open Widgetzz" and "Quit".
