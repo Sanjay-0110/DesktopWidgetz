@@ -1,0 +1,46 @@
+/* The frame around every widget. Keep the page background see-through. */
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+.widget-frame {
+  position: relative;
+  height: 100%;
+  cursor: grab;
+}
+
+/* The × button only shows when your mouse is over the widget. */
+.widget-remove {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 10;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.widget-frame:hover .widget-remove {
+  opacity: 1;
+}
+
+.widget-missing {
+  color: white;
+  background: rgba(150, 0, 0, 0.7);
+  padding: 12px;
+  font-family: "Segoe UI", sans-serif;
+}

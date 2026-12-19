@@ -1,0 +1,172 @@
+/* Styles for the main Widgetzz window. */
+:root {
+  font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  color: #e8e8ee;
+  background: #1c1c22;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+.sidebar {
+  width: 200px;
+  padding: 20px 12px;
+  background: #15151a;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 8px 20px;
+}
+
+.sidebar button {
+  text-align: left;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sidebar button:hover {
+  background: #24242c;
+}
+
+.sidebar button.active {
+  background: #2e2e3a;
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  padding: 24px 32px;
+  overflow-y: auto;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+h2 {
+  font-size: 16px;
+  margin-top: 28px;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.card {
+  width: 240px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #26262e;
+}
+
+.card h3 {
+  margin: 0 0 6px;
+}
+
+.card p {
+  margin: 0 0 14px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #5b6cff;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #3a3a46;
+}
+
+.placed-list {
+  list-style: none;
+  padding: 0;
+  max-width: 520px;
+}
+
+.placed-list li {
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #26262e;
+}
+
+.muted {
+  opacity: 0.6;
+  font-size: 13px;
+}
+
+.setting {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.placed-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.row-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* The Customize panel under a widget in the list */
+.customize {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #34343e;
+}
+
+.field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.field select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #44444f;
+  background: #1c1c22;
+  color: inherit;
+}
+
+.field input[type="color"] {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #44444f;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}

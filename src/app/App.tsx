@@ -1,0 +1,187 @@
+// The main Widgetzz window: a Dashboard to add and remove widgets, and Settings.
+import { useEffect, useState } from "react";
+import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
+import { widgetRegistry } from "../widgets/registry";
+import {
+  addPlaced,
+  loadPlaced,
+  onPlacedChange,
+  PlacedWidget,
+  updateSettings,
+} from "../shared/widgetStore";
+import { withDefaults } from "../widgets/types";
+import { closeWidget, openWidgetWindow } from "../shared/widgetWindows";
+
+type Page = "dashboard" | "settings";
+
+export default function App() {
+  const [page, setPage] = useState<Page>("dashboard");
+  const [placed, setPlaced] = useState<PlacedWidget[]>(loadPlaced);
+
+  // When Widgetzz starts, put back every widget that was on the desktop last time.
+  useEffect(() => {
+    loadPlaced().forEach(openWidgetWindow);
+    return onPlacedChange(() => setPlaced(loadPlaced()));
+  }, []);
+
+  const addWidget = (kind: string) => {
+    const definition = widgetRegistry[kind];
+    const sizeName = withDefaults(definition.settings).size ?? Object.keys(definition.sizes)[0];
+    const { width, height } = definition.sizes[sizeName];
+    const offset = 40 * (loadPlaced().length % 8); // so new widgets don't stack exactly on top
+    const widget: PlacedWidget = {
+      id: crypto.randomUUID().slice(0, 8),
+      kind,
+      x: 120 + offset,
+      y: 120 + offset,
+      width,
+      height,
+    };
+    addPlaced(widget);
+    setPlaced(loadPlaced());
+    openWidgetWindow(widget);
+  };
+
+  const removeWidget = async (id: string) => {
+    await closeWidget(id);
+    setPlaced(loadPlaced());
+  };
+
+  return (
+    <div className="app">
+      <nav className="sidebar">
+        <div className="brand">Widgetzz</div>
+        <button className={page === "dashboard" ? "active" : ""} onClick={() => setPage("dashboard")}>
+          Dashboard
+        </button>
+        <button className={page === "settings" ? "active" : ""} onClick={() => setPage("settings")}>
+          Settings
+        </button>
+      </nav>
+
+      <main className="content">
+        {page === "dashboard" ? (
+          <Dashboard placed={placed} onAdd={addWidget} onRemove={removeWidget} />
+        ) : (
+          <Settings />
+        )}
+      </main>
+    </div>
+  );
+}
+
+function Dashboard(props: {
+  placed: PlacedWidget[];
+  onAdd: (kind: string) => void;
+  onRemove: (id: string) => void;
+}) {
+  return (
+    <>
+      <h1>Dashboard</h1>
+
+      <h2>Add a widget</h2>
+      <div className="cards">
+        {Object.values(widgetRegistry).map((widget) => (
+          <div className="card" key={widget.kind}>
+            <h3>{widget.name}</h3>
+            <p>{widget.description}</p>
+            <button onClick={() => props.onAdd(widget.kind)}>Add to desktop</button>
+          </div>
+        ))}
+      </div>
+
+      <h2>On your desktop ({props.placed.length})</h2>
+      {props.placed.length === 0 ? (
+        <p className="muted">No widgets yet. Add one above.</p>
+      ) : (
+        <ul className="placed-list">
+          {props.placed.map((w) => (
+            <PlacedItem key={w.id} widget={w} onRemove={() => props.onRemove(w.id)} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+// One widget in the "On your desktop" list, with its Customize panel.
+function PlacedItem(props: { widget: PlacedWidget; onRemove: () => void }) {
+  const [open, setOpen] = useState(false);
+  const { widget } = props;
+  const definition = widgetRegistry[widget.kind];
+  const values = definition ? withDefaults(definition.settings, widget.settings) : {};
+
+  return (
+    <li>
+      <div className="placed-row">
+        <span>
+          {definition?.name ?? widget.kind} <span className="muted">#{widget.id}</span>
+        </span>
+        <span className="row-buttons">
+          {definition && definition.settings.length > 0 && (
+            <button onClick={() => setOpen(!open)}>{open ? "Done" : "Customize"}</button>
+          )}
+          <button className="secondary" onClick={props.onRemove}>
+            Remove
+          </button>
+        </span>
+      </div>
+
+      {open && definition && (
+        <div className="customize">
+          {definition.settings.map((field) => (
+            <label key={field.key} className="field">
+              <span>{field.label}</span>
+              {field.type === "choice" ? (
+                <select
+                  value={values[field.key]}
+                  onChange={(e) => updateSettings(widget.id, { [field.key]: e.target.value })}
+                >
+                  {field.options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="color"
+                  value={values[field.key]}
+                  onChange={(e) => updateSettings(widget.id, { [field.key]: e.target.value })}
+                />
+              )}
+            </label>
+          ))}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Settings() {
+  const [startWithWindows, setStartWithWindows] = useState(false);
+
+  useEffect(() => {
+    isEnabled().then(setStartWithWindows);
+  }, []);
+
+  const toggle = async () => {
+    if (startWithWindows) await disable();
+    else await enable();
+    setStartWithWindows(await isEnabled());
+  };
+
+  return (
+    <>
+      <h1>Settings</h1>
+      <label className="setting">
+        <input type="checkbox" checked={startWithWindows} onChange={toggle} />
+        Start Widgetzz when Windows starts
+      </label>
+      <p className="muted">
+        Closing this window keeps your widgets running. Use the Widgetzz icon next to the Windows
+        clock to open it again or to quit.
+      </p>
+    </>
+  );
+}

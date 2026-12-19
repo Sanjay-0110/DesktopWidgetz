@@ -1,0 +1,61 @@
+/* Clock widget styles. This is the file to change to make the clock your own.
+   Sizes use "cqmin": 1cqmin is 1% of the tile's shorter side, so everything
+   grows and shrinks together when you resize the widget. */
+
+.clock {
+  container-type: size;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 8cqmin 8cqmin 6cqmin;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 18cqmin;
+  color: var(--clock-text);
+}
+
+/* Solid colour background */
+.clock--solid {
+  background: var(--clock-bg);
+}
+
+/* Glass background: the colour, mostly see-through, with a soft edge and shine */
+.clock--glass {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%),
+    color-mix(in srgb, var(--clock-bg) 35%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* The big coloured pill */
+.clock-pill {
+  width: 100%;
+  height: 50%;
+  border-radius: 999px;
+  background: var(--clock-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The small square in the middle of the pill */
+.clock-pill-dot {
+  width: 21cqmin;
+  height: 21cqmin;
+  border-radius: 5cqmin;
+  background: var(--clock-bg);
+}
+
+.clock--glass .clock-pill-dot {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+/* The time: Saira Condensed Black, leaned forward a little */
+.clock-time {
+  font-family: "Saira Condensed", Impact, sans-serif;
+  font-weight: 900;
+  font-size: 50cqmin;
+  line-height: 0.85;
+  transform: skewX(-8deg); /* the lean: 0deg for upright, more negative for more slant */
+}

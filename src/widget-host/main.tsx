@@ -1,0 +1,77 @@
+// Every widget window loads this page. It reads which widget to show from the address
+// (for example widget.html?id=ab12cd34&kind=clock), shows it, and lets you drag it around.
+import React, { useEffect, useState } from "react";
+import ReactDOM from "react-dom/client";
+import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
+import { widgetRegistry } from "../widgets/registry";
+import { closeWidget } from "../shared/widgetWindows";
+import { loadPlaced, onPlacedChange, updatePlaced } from "../shared/widgetStore";
+import { withDefaults } from "../widgets/types";
+import "./widget-host.css";
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id") ?? "";
+const kind = params.get("kind") ?? "";
+
+function WidgetHost() {
+  const definition = widgetRegistry[kind];
+  const readSettings = () => loadPlaced().find((w) => w.id === id)?.settings;
+  const [savedSettings, setSavedSettings] = useState(readSettings);
+
+  // Update straight away when you change this widget in the Customize panel.
+  useEffect(() => onPlacedChange(() => setSavedSettings(readSettings())), []);
+
+  // Save the widget's position and size whenever you move or resize it.
+  useEffect(() => {
+    const win = getCurrentWindow();
+    let saveTimer: number | undefined;
+    const saveSoon = () => {
+      clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(async () => {
+        const scale = await win.scaleFactor();
+        const position = (await win.outerPosition()).toLogical(scale);
+        const size = (await win.innerSize()).toLogical(scale);
+        updatePlaced(id, { x: position.x, y: position.y, width: size.width, height: size.height });
+      }, 300);
+    };
+    const stopMoved = win.onMoved(saveSoon);
+    const stopResized = win.onResized(saveSoon);
+    return () => {
+      stopMoved.then((stop) => stop());
+      stopResized.then((stop) => stop());
+    };
+  }, []);
+
+  const settings = definition ? withDefaults(definition.settings, savedSettings) : {};
+
+  // When you pick a different size in the Customize panel, resize this window to match.
+  useEffect(() => {
+    const size = definition?.sizes[settings.size];
+    if (size) getCurrentWindow().setSize(new LogicalSize(size.width, size.height));
+  }, [settings.size]);
+
+  if (!definition) return <div className="widget-missing">Unknown widget: {kind}</div>;
+  const Widget = definition.component;
+
+  // Press and hold anywhere on the widget (except a button) to drag it.
+  const startDrag = (event: React.MouseEvent) => {
+    if (event.button === 0 && !(event.target as HTMLElement).closest("button")) {
+      getCurrentWindow().startDragging();
+    }
+  };
+
+  return (
+    <div className="widget-frame" onMouseDown={startDrag}>
+      <button className="widget-remove" title="Remove widget" onClick={() => closeWidget(id)}>
+        ×
+      </button>
+      <Widget settings={settings} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+  <React.StrictMode>
+    <WidgetHost />
+  </React.StrictMode>,
+);
