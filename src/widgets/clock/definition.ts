@@ -1,29 +1,14 @@
 // Describes the Clock widget: its name, its starting size and the settings in its Customize panel.
-import type { WidgetDefinition } from "../types";
+import { sizeSetting, STANDARD_SIZES, type WidgetDefinition } from "../types";
 import Clock from "./Clock";
 
 export const clockWidget: WidgetDefinition = {
   kind: "clock",
   name: "Clock",
   description: "A bold tile clock, right on your desktop.",
-  // Widths and heights are in "logical" pixels, so they look the same on any screen scaling.
-  sizes: {
-    small: { width: 130, height: 130 },
-    medium: { width: 170, height: 170 },
-    large: { width: 220, height: 220 },
-  },
+  sizes: STANDARD_SIZES,
   settings: [
-    {
-      key: "size",
-      label: "Size",
-      type: "choice",
-      options: [
-        { value: "small", label: "Small" },
-        { value: "medium", label: "Medium" },
-        { value: "large", label: "Large" },
-      ],
-      default: "medium",
-    },
+    sizeSetting,
     {
       key: "background",
       label: "Background",

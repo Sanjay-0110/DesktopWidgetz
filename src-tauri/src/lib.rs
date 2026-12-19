@@ -1,8 +1,12 @@
-// This is the Rust "engine" of Widgetzz. It does three jobs:
+// This is the Rust "engine" of Widgetzz. Its jobs:
 //   1. Puts a Widgetzz icon in the system tray (next to the Windows clock).
 //   2. Hides the main window instead of quitting when you close it, so your widgets keep running.
 //   3. Lets Widgetzz start with Windows (the autostart plugin).
+//   4. Lists the pictures in a folder for the Photos widget (`list_photos`).
+//   5. Opens apps and gets their icons for the App shortcut widget (in apps.rs).
 // Everything you see (the dashboard and the widgets) lives in the `src` folder, written in TypeScript.
+
+mod apps; // the code in apps.rs
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -10,6 +14,50 @@ use tauri::{
     AppHandle, Manager, WindowEvent,
 };
 use tauri_plugin_autostart::MacosLauncher;
+
+/// One picture found by `list_photos`. It is sent to the widget as JSON.
+#[derive(serde::Serialize)]
+struct Photo {
+    path: String,  // full path on disk, e.g. C:\Users\sanja\Pictures\tokyo.jpg
+    name: String,  // file name without the extension, e.g. "tokyo"
+    modified: u64, // when the file was last changed, in seconds since 1970
+}
+
+/// Lists the pictures in `folder`, or in your Pictures folder if none is given.
+/// The TypeScript side calls this with `invoke("list_photos", { folder })`.
+#[tauri::command]
+fn list_photos(app: AppHandle, folder: Option<String>) -> Result<Vec<Photo>, String> {
+    let dir = match folder.filter(|f| !f.trim().is_empty()) {
+        Some(f) => std::path::PathBuf::from(f),
+        None => app.path().picture_dir().map_err(|e| e.to_string())?,
+    };
+    let entries =
+        std::fs::read_dir(&dir).map_err(|e| format!("Can't open {}: {e}", dir.display()))?;
+
+    let mut photos = Vec::new();
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let extension = path
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(|e| e.to_lowercase())
+            .unwrap_or_default();
+        if !["jpg", "jpeg", "png", "webp", "gif", "bmp"].contains(&extension.as_str()) {
+            continue; // not a picture
+        }
+        let modified = entry
+            .metadata()
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let name = path.file_stem().and_then(|s| s.to_str()).unwrap_or("").to_string();
+        photos.push(Photo { path: path.to_string_lossy().into_owned(), name, modified });
+    }
+    photos.sort_by_key(|p| p.name.to_lowercase());
+    Ok(photos)
+}
 
 /// Brings the main Widgetzz window back on screen.
 fn show_main_window(app: &AppHandle) {
@@ -28,6 +76,8 @@ pub fn run() {
             MacosLauncher::LaunchAgent,
             Some(vec!["--hidden"]),
         ))
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![list_photos, apps::open_app, apps::app_icon])
         .setup(|app| {
             // Tray icon menu: "Open Widgetzz" and "Quit".
             let open = MenuItem::with_id(app, "open", "Open Widgetzz", true, None::<&str>)?;

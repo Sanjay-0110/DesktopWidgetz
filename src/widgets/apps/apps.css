@@ -1,0 +1,131 @@
+/* App shortcut, "E1 · Slim". Designed at the Large size (92 px wide), and every size is written
+   in cqw (1% of the widget's width), so Small and Medium are the same design, just smaller.
+   92 px wide → 1 px ≈ 1.087cqw. */
+.dock {
+  --dock-bg: #000000;
+  --accent: #ff1a1a;
+  --text: #f2f2f2;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 30.4cqw; /* 28 px */
+  background: var(--dock-bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+.dock--glass {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%),
+    color-mix(in srgb, var(--dock-bg) 35%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* The little red dot at the top (a handle to drag the dock by) */
+.dock-dot {
+  flex: none;
+  margin-top: 17.4cqw; /* 16 px */
+  width: 10.9cqw; /* 10 px */
+  height: 10.9cqw;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.dock-apps {
+  display: flex;
+  flex-direction: column;
+  gap: 10.9cqw; /* 10 px between icons */
+  margin-top: 15.2cqw; /* 14 px */
+}
+
+.dock-app {
+  position: relative;
+  width: 65.2cqw; /* 60 px icon */
+  height: 65.2cqw;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: visible; /* so the red mark beside the icon can show */
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.dock-app img,
+.dock-letter {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 24%;
+}
+
+.dock-letter {
+  display: grid;
+  place-items: center;
+  background: #2a2a2e;
+  color: var(--text);
+  font: 900 32cqw/1 "Saira Condensed", sans-serif;
+}
+
+.dock-app:hover {
+  transform: scale(1.06);
+}
+
+.dock-app:active {
+  transform: scale(0.92);
+}
+
+/* The red mark beside the app you point at */
+.dock-app::before {
+  content: "";
+  position: absolute;
+  left: -12cqw;
+  top: 50%;
+  width: 4.35cqw; /* 4 px */
+  height: 0;
+  border-radius: 99px;
+  background: var(--accent);
+  transform: translateY(-50%);
+  transition: height 150ms ease;
+}
+
+.dock-app--active::before {
+  height: 23.9cqw; /* 22 px */
+}
+
+.dock-empty {
+  display: grid;
+  place-items: center;
+  width: 65.2cqw;
+  height: 65.2cqw;
+  border-radius: 24%;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  font: 900 30cqw/1 "Saira Condensed", sans-serif;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* The app's name, in your leaned bold font */
+.dock-name {
+  margin-top: auto;
+  margin-bottom: 20cqw;
+  max-width: 82%;
+  padding-right: 2cqw; /* room for the lean */
+  font: 900 26cqw/1 "Saira Condensed", sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: skewX(-8deg);
+}
+
+/* When you're not pointing at an app: a small grey count instead */
+.dock-name--quiet {
+  font: 500 9.8cqw/1 "IBM Plex Mono", monospace;
+  letter-spacing: 0.06em;
+  opacity: 0.5;
+  transform: none;
+  margin-bottom: 24cqw;
+}

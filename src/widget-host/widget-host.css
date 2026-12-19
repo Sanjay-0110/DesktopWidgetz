@@ -10,6 +10,7 @@ body,
 }
 
 .widget-frame {
+  container-type: size; /* lets widgets size things in cqmin (1% of the widget's shorter side) */
   position: relative;
   height: 100%;
   cursor: grab;

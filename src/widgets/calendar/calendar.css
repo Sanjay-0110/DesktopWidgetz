@@ -1,0 +1,125 @@
+/* Calendar widget styles. The widget is twice as wide as it is tall, so sizes use
+   "cqh": 1cqh is 1% of the widget's height. */
+
+.calendar {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 8cqh;
+  display: flex;
+  gap: 6cqh;
+  border-radius: 18cqh;
+  color: var(--cal-text);
+}
+
+.calendar--solid {
+  background: var(--cal-bg);
+}
+
+.calendar--glass {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%),
+    color-mix(in srgb, var(--cal-bg) 35%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* ---- Left: month, year, today ---- */
+.cal-left {
+  width: 32%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 6cqh;
+  border-right: 1px solid color-mix(in srgb, var(--cal-text) 18%, transparent);
+}
+
+.cal-month {
+  font-family: "Saira Condensed", Impact, sans-serif;
+  font-weight: 900;
+  font-size: 15.5cqh;
+  line-height: 0.9;
+  text-transform: uppercase;
+  transform: skewX(-8deg); /* the same lean as the clock */
+  white-space: nowrap;
+}
+
+.cal-month--long {
+  font-size: 13.5cqh;
+}
+
+/* The red pill with the year */
+.cal-year {
+  margin-top: 4cqh;
+  padding: 1.5cqh 5cqh;
+  border-radius: 999px;
+  background: var(--cal-accent);
+  color: var(--cal-bg);
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 500;
+  font-size: 6cqh;
+}
+
+.calendar--glass .cal-year {
+  color: #000;
+}
+
+.cal-today {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 3cqh;
+}
+
+.cal-today-number {
+  font-family: "Saira Condensed", Impact, sans-serif;
+  font-weight: 900;
+  font-size: 38cqh;
+  line-height: 0.78;
+  transform: skewX(-8deg);
+}
+
+.cal-today-weekday {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 5cqh;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* ---- Right: the month grid ---- */
+.cal-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  align-items: center;
+  justify-items: center;
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.cal-head {
+  font-size: 4.6cqh;
+  opacity: 0.55;
+}
+
+.cal-day {
+  font-size: 5.6cqh;
+  padding: 0.8cqh 0;
+  width: 14cqh;
+  text-align: center;
+  border-radius: 999px;
+}
+
+.cal-day--weekend {
+  opacity: 0.55;
+}
+
+/* Today: a red pill */
+.cal-day--today {
+  opacity: 1;
+  background: var(--cal-accent);
+  color: var(--cal-bg);
+  font-weight: 500;
+}
+
+.calendar--glass .cal-day--today {
+  color: #000;
+}

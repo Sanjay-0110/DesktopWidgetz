@@ -6,7 +6,7 @@ import { getCurrentWindow, LogicalSize } from "@tauri-apps/api/window";
 import { widgetRegistry } from "../widgets/registry";
 import { closeWidget } from "../shared/widgetWindows";
 import { loadPlaced, onPlacedChange, updatePlaced } from "../shared/widgetStore";
-import { withDefaults } from "../widgets/types";
+import { widgetSize, withDefaults } from "../widgets/types";
 import "./widget-host.css";
 
 const params = new URLSearchParams(window.location.search);
@@ -44,11 +44,12 @@ function WidgetHost() {
 
   const settings = definition ? withDefaults(definition.settings, savedSettings) : {};
 
-  // When you pick a different size in the Customize panel, resize this window to match.
+  // When the settings change the widget's size (a different Size, or more apps in the dock),
+  // resize this window to match.
+  const size = definition ? widgetSize(definition, settings) : null;
   useEffect(() => {
-    const size = definition?.sizes[settings.size];
     if (size) getCurrentWindow().setSize(new LogicalSize(size.width, size.height));
-  }, [settings.size]);
+  }, [size?.width, size?.height]);
 
   if (!definition) return <div className="widget-missing">Unknown widget: {kind}</div>;
   const Widget = definition.component;
