@@ -17,9 +17,9 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: lts/*
           cache: npm
@@ -32,6 +32,17 @@ jobs:
 
       - name: Install JavaScript packages
         run: npm install
+
+      # Takes seconds: signs a tiny test file with your key and password, so a wrong
+      # secret fails here instead of after the 10-minute build.
+      - name: Check the update key and password
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          "test" | Out-File key-check.txt
+          npx tauri signer sign key-check.txt
 
       - uses: tauri-apps/tauri-action@v1
         env:
