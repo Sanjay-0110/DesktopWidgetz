@@ -43,7 +43,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU5NTg2RUI2NUVGNDZENzMKUldSemJmUmV0bTVZV2RSR1VnTisrejdUSVFLMWZhU0FzMEFEUWU1ck9jTnl0QkxqblVlazByZkkK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ5MDY4RDdGRjgzMTVBNDcKUldSSFdqSDRmNDBHMlNBUkJ5c08zTmNDdkVoT3ZudFZuallhZTl3dFBIVmo2WGZkZG9TLzhMMHQK",
       "endpoints": [
         "https://github.com/Sanjay-0110/DesktopWidgetz/releases/latest/download/latest.json"
       ],
