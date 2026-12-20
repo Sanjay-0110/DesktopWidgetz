@@ -60,6 +60,15 @@ fn list_photos(app: AppHandle, folder: Option<String>) -> Result<Vec<Photo>, Str
     Ok(photos)
 }
 
+/// True when Windows started Widgetzz at login (it passes "--hidden").
+/// The main window asks this after it has put your widgets back, then hides itself.
+/// (If Rust hid the window straight away, Windows could pause the hidden page before
+/// it got the chance to restore the widgets.)
+#[tauri::command]
+fn started_hidden() -> bool {
+    std::env::args().any(|arg| arg == "--hidden")
+}
+
 /// Brings the main Widgetzz window back on screen.
 fn show_main_window(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -84,7 +93,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         // Windows pop-up notifications ("A new version of Widgetzz is ready").
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![list_photos, apps::open_app, apps::app_icon])
+        .invoke_handler(tauri::generate_handler![list_photos, started_hidden, apps::open_app, apps::app_icon])
         .setup(|app| {
             // Tray icon menu: "Open Widgetzz" and "Quit".
             let open = MenuItem::with_id(app, "open", "Open Widgetzz", true, None::<&str>)?;
@@ -114,11 +123,6 @@ pub fn run() {
                 })
                 .build(app)?;
 
-            if std::env::args().any(|arg| arg == "--hidden") {
-                if let Some(window) = app.get_webview_window("main") {
-                    window.hide()?;
-                }
-            }
             Ok(())
         })
         .on_window_event(|window, event| {

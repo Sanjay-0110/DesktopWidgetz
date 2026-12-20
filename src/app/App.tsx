@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import { open } from "@tauri-apps/plugin-dialog";
+import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { widgetRegistry } from "../widgets/registry";
 import {
   addPlaced,
@@ -23,8 +25,11 @@ export default function App() {
   const updates = useUpdates(); // checks GitHub for a newer Widgetzz
 
   // When Widgetzz starts, put back every widget that was on the desktop last time.
+  // If Windows started us at login, hide this window once the widgets are back.
   useEffect(() => {
-    loadPlaced().forEach(openWidgetWindow);
+    Promise.all(loadPlaced().map(openWidgetWindow)).finally(async () => {
+      if (await invoke<boolean>("started_hidden")) getCurrentWindow().hide();
+    });
     return onPlacedChange(() => setPlaced(loadPlaced()));
   }, []);
 
