@@ -12,13 +12,15 @@ Free, unlimited desktop widgets for Windows. Built with [Tauri 2](https://v2.tau
    npm install
    ```
 
-## Run it
+## Run it (while you're working on it)
 
 ```
-npm run tauri dev
+npm run app
 ```
 
-The first run takes a few minutes while Rust compiles. After that it starts in seconds, and changes to files in `src` show up instantly.
+This runs a separate **Widgetzz Dev** copy, so it works even while your installed Widgetzz is
+running (the two keep separate widgets and settings). The first run takes a few minutes while Rust
+compiles. After that it starts in seconds, and changes to files in `src` show up instantly.
 
 ## Install it and get updates (like Obsidian)
 

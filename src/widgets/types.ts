@@ -2,7 +2,7 @@
 import type { ComponentType } from "react";
 
 /** One setting a widget offers in its Customize panel. */
-export type SettingField =
+export type SettingField = (
   | {
       key: string;
       label: string;
@@ -15,7 +15,14 @@ export type SettingField =
   // A folder on your PC, picked with Windows' own "choose folder" window. Empty = use the placeholder.
   | { key: string; label: string; type: "folder"; default: string; placeholder?: string }
   // A list of apps on your PC, saved as JSON text: [{ "path": "...", "name": "..." }].
-  | { key: string; label: string; type: "apps"; default: string };
+  | { key: string; label: string; type: "apps"; default: string }
+  // A list of folders on your PC, saved as JSON text: ["C:\\...", ...].
+  | { key: string; label: string; type: "folders"; default: string }
+) & {
+  // Only show this setting when another setting has a certain value,
+  // e.g. { key: "style", value: "fence" }.
+  visibleWhen?: { key: string; value: string };
+};
 
 /** The settings a widget receives, for example { background: "glass", backgroundColor: "#000000" }. */
 export type WidgetSettings = Record<string, string>;
@@ -55,6 +62,13 @@ export const STANDARD_SIZES = {
   small: { width: 130, height: 130 },
   medium: { width: 170, height: 170 },
   large: { width: 220, height: 220 },
+};
+
+/** Tall widgets (like the folder list) are twice as tall, with the same width. */
+export const TALL_SIZES = {
+  small: { width: 130, height: 260 },
+  medium: { width: 170, height: 340 },
+  large: { width: 220, height: 440 },
 };
 
 /** Wide widgets (like the calendar) are twice as wide, with the same height. */

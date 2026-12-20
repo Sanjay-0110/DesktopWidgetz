@@ -6,6 +6,7 @@ import { weatherWidget } from "./weather/definition";
 import { calendarWidget } from "./calendar/definition";
 import { photosWidget } from "./photos/definition";
 import { appsWidget } from "./apps/definition";
+import { foldersWidget } from "./folders/definition";
 
 export const widgetRegistry: Record<string, WidgetDefinition> = {
   clock: clockWidget,
@@ -13,4 +14,5 @@ export const widgetRegistry: Record<string, WidgetDefinition> = {
   calendar: calendarWidget,
   photos: photosWidget,
   apps: appsWidget,
+  folders: foldersWidget,
 };

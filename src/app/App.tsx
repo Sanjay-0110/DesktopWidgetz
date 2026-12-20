@@ -14,6 +14,7 @@ import {
 } from "../shared/widgetStore";
 import { withDefaults, widgetSize } from "../widgets/types";
 import AppsField from "./AppsField";
+import FoldersField from "./FoldersField";
 import { UpdateBanner, UpdateSettings, useUpdates } from "./updates";
 import { closeWidget, openWidgetWindow } from "../shared/widgetWindows";
 
@@ -144,12 +145,16 @@ function PlacedItem(props: { widget: PlacedWidget; onRemove: () => void }) {
 
       {open && definition && (
         <div className="customize">
-          {definition.settings.map((field) => {
+          {definition.settings
+            // Hide settings that don't apply, e.g. the Fence's folder when you chose Folder list.
+            .filter((f) => !f.visibleWhen || values[f.visibleWhen.key] === f.visibleWhen.value)
+            .map((field) => {
             // Fields with their own buttons use a <div>: a <label> would "click" its first
             // button whenever you click anywhere inside it.
-            const Row = field.type === "apps" || field.type === "folder" ? "div" : "label";
+            const stacked = field.type === "apps" || field.type === "folders";
+            const Row = stacked || field.type === "folder" ? "div" : "label";
             return (
-            <Row key={field.key} className={field.type === "apps" ? "field field--stacked" : "field"}>
+            <Row key={field.key} className={stacked ? "field field--stacked" : "field"}>
               <span>{field.label}</span>
               {field.type === "choice" ? (
                 <select
@@ -164,6 +169,11 @@ function PlacedItem(props: { widget: PlacedWidget; onRemove: () => void }) {
                 </select>
               ) : field.type === "apps" ? (
                 <AppsField
+                  value={values[field.key]}
+                  onChange={(json) => updateSettings(widget.id, { [field.key]: json })}
+                />
+              ) : field.type === "folders" ? (
+                <FoldersField
                   value={values[field.key]}
                   onChange={(json) => updateSettings(widget.id, { [field.key]: json })}
                 />
