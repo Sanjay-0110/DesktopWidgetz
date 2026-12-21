@@ -151,3 +151,4 @@
   border-radius: 9px;
   transition: width 1s linear;
 }
+.spot { cursor: pointer; }

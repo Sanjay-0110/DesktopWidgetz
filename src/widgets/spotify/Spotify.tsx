@@ -42,13 +42,15 @@ export default function Spotify({ settings }: WidgetProps) {
     };
   }, []);
 
-  const playPause = () => {
+  const playPause = (event: React.MouseEvent) => {
+    event.stopPropagation(); // don't also count as a click on the tile (which opens Spotify)
     // Flip the button straight away so it feels instant; the next check confirms it.
     setSong((s) => (s ? { ...s, playing: !s.playing, positionMs: livePosition(s, Date.now()), updatedAt: Date.now() } : s));
     invoke("media_play_pause").catch(() => {});
   };
 
-  // Clicking the Spotify symbol opens the Spotify app.
+  // Clicking the tile (or the Spotify symbol) opens the Spotify app.
+  // "spotify:" is Spotify's own link type; Windows hands it to the Spotify app.
   const openSpotify = () => invoke("open_app", { path: "spotify:" }).catch(() => {});
 
   const style = {
@@ -61,7 +63,7 @@ export default function Spotify({ settings }: WidgetProps) {
   const progress = song && song.durationMs > 0 ? Math.min(1, livePosition(song, now) / song.durationMs) : 0;
 
   return (
-    <div className={className} style={style}>
+    <div className={className} style={style} title="Open Spotify" onClick={openSpotify}>
       <div className="spot-cover">
         {song?.cover ? (
           // `key` swaps in a new <img> for each album so the fade-in plays.
@@ -71,7 +73,14 @@ export default function Spotify({ settings }: WidgetProps) {
         )}
       </div>
 
-      <button className="spot-logo" title="Open Spotify" onClick={openSpotify}>
+      <button
+        className="spot-logo"
+        title="Open Spotify"
+        onClick={(event) => {
+          event.stopPropagation(); // the tile would open Spotify a second time
+          openSpotify();
+        }}
+      >
         <SpotifyLogo />
       </button>
 

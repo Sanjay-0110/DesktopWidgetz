@@ -54,11 +54,25 @@ function WidgetHost() {
   if (!definition) return <div className="widget-missing">Unknown widget: {kind}</div>;
   const Widget = definition.component;
 
-  // Press and hold anywhere on the widget (except a button) to drag it.
+  // Press anywhere on the widget (except a button) and move the mouse to drag it.
+  // We wait until the mouse has moved a few pixels before dragging, so a simple
+  // press-and-let-go still counts as a click (the Spotify tile opens Spotify on click).
   const startDrag = (event: React.MouseEvent) => {
-    if (event.button === 0 && !(event.target as HTMLElement).closest("button")) {
-      getCurrentWindow().startDragging();
-    }
+    if (event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
+    const startX = event.screenX;
+    const startY = event.screenY;
+    const onMove = (move: MouseEvent) => {
+      if (Math.abs(move.screenX - startX) + Math.abs(move.screenY - startY) > 4) {
+        stopWatching();
+        getCurrentWindow().startDragging();
+      }
+    };
+    const stopWatching = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", stopWatching);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", stopWatching);
   };
 
   return (
