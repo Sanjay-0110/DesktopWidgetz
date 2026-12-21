@@ -1,0 +1,153 @@
+/* Spotify widget, "your style + button". Designed at the Large size (220 px); --u is one
+   design pixel, so Small and Medium are the same design, scaled down. */
+.spot {
+  --bg: #000;
+  --accent: #ff1a1a;
+  --text: #f2f2f2;
+  --u: calc(100cqw / 220);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: calc(var(--u) * 20);
+  border-radius: calc(var(--u) * 40);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.spot--glass {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%),
+    color-mix(in srgb, var(--bg) 35%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.spot button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Album cover, top left */
+.spot-cover {
+  width: calc(var(--u) * 112);
+  height: calc(var(--u) * 112);
+  border-radius: calc(var(--u) * 12);
+  overflow: hidden;
+  background: #1c1c1c;
+  display: grid;
+  place-items: center;
+}
+
+.spot-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: spot-fade 600ms ease;
+}
+
+.spot-cover-empty {
+  width: 40%;
+  color: #333;
+  --logo-lines: #1c1c1c;
+}
+
+@keyframes spot-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Spotify symbol, top right */
+.spot-logo {
+  position: absolute;
+  top: calc(var(--u) * 20);
+  right: calc(var(--u) * 20);
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 30);
+  color: #fff;
+}
+
+.spot-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Red play / pause button under the symbol */
+.spot-play {
+  position: absolute;
+  top: calc(var(--u) * 62);
+  right: calc(var(--u) * 20);
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 30);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.spot .spot-play {
+  background: var(--accent);
+  color: #fff;
+}
+
+.spot-play svg {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 12);
+}
+
+.spot-play:hover {
+  filter: brightness(1.15);
+}
+
+/* Song, artist and progress bar along the bottom */
+.spot-info {
+  position: absolute;
+  left: calc(var(--u) * 20);
+  right: calc(var(--u) * 20);
+  bottom: calc(var(--u) * 20);
+}
+
+.spot-title {
+  font-family: "Saira Condensed", Impact, sans-serif;
+  font-weight: 900;
+  font-size: calc(var(--u) * 30);
+  line-height: 0.95;
+  text-transform: uppercase;
+  transform: skewX(-8deg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: calc(var(--u) * 4); /* room for the lean */
+}
+
+.spot-artist {
+  margin-top: calc(var(--u) * 3);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: calc(var(--u) * 10);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spot-bar {
+  position: relative;
+  margin-top: calc(var(--u) * 10);
+  height: calc(var(--u) * 3);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+  overflow: hidden;
+}
+
+.spot-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+  border-radius: 9px;
+  transition: width 1s linear;
+}

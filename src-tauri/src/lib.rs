@@ -5,11 +5,13 @@
 //   4. Lists the pictures in a folder for the Photos widget (`list_photos`).
 //   5. Opens apps and gets their icons for the App shortcut widget (in apps.rs).
 //   6. Lists folders and moves files for the Folders widget (in folders.rs).
-//   7. Checks GitHub for new versions and installs them (the updater plugin).
+//   7. Reads what Spotify is playing for the Spotify widget (in media.rs).
+//   8. Checks GitHub for new versions and installs them (the updater plugin).
 // Everything you see (the dashboard and the widgets) lives in the `src` folder, written in TypeScript.
 
 mod apps; // the code in apps.rs
 mod folders; // the code in folders.rs
+mod media; // the code in media.rs
 
 use tauri::{
     menu::{Menu, MenuItem},
@@ -100,7 +102,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         // Windows pop-up notifications ("A new version of Widgetzz is ready").
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![list_photos, started_hidden, apps::open_app, apps::app_icon, folders::list_folder, folders::folder_counts, folders::move_into])
+        .invoke_handler(tauri::generate_handler![list_photos, started_hidden, apps::open_app, apps::app_icon, folders::list_folder, folders::folder_counts, folders::move_into, media::now_playing, media::media_play_pause])
         .setup(|app| {
             // Tray icon menu: "Open Widgetzz" and "Quit".
             let open = MenuItem::with_id(app, "open", "Open Widgetzz", true, None::<&str>)?;
